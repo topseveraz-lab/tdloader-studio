@@ -32,6 +32,7 @@ class DouyinBrowserPool:
         self.context = None
         self.warm_page = None
         self._lock = asyncio.Lock()
+        self._extract_lock = asyncio.Lock()
 
     async def get_context(self):
         if not PLAYWRIGHT_AVAILABLE:
@@ -98,9 +99,11 @@ class DouyinBrowserPool:
         async with self._lock:
             if self.warm_page and not self.warm_page.is_closed():
                 return self.warm_page, None
+            page = None
             try:
                 page = await context.new_page()
                 captured = []
+                got_event = asyncio.Event()
 
                 async def handle_resp(r):
                     if "/aweme/v1/web/aweme/detail/" in r.url and r.status == 200:
@@ -108,6 +111,7 @@ class DouyinBrowserPool:
                             j = await r.json()
                             if j and isinstance(j, dict) and j.get("aweme_detail"):
                                 captured.append(j["aweme_detail"])
+                                got_event.set()
                         except Exception:
                             pass
 
@@ -116,25 +120,30 @@ class DouyinBrowserPool:
                 await page.goto(
                     f"https://www.douyin.com/{route_type}/{seed_item_id}",
                     wait_until="domcontentloaded",
-                    timeout=15000
+                    timeout=25000
                 )
-                # Wait until initial detail API fires or UIFID_TEMP cookie is ready
-                for _ in range(25):
-                    if captured:
-                        break
-                    cookies = await context.cookies("https://www.douyin.com")
-                    c_names = {c["name"] for c in cookies}
-                    if "ttwid" in c_names and "UIFID_TEMP" in c_names:
-                        await page.wait_for_timeout(400)
-                        break
-                    await page.wait_for_timeout(300)
+                # Wait up to 10s for initial detail API response to fire cleanly
+                try:
+                    await asyncio.wait_for(got_event.wait(), timeout=10.0)
+                except asyncio.TimeoutError:
+                    pass
                 self.warm_page = page
+                page = None
                 return self.warm_page, (captured[0] if captured else None)
             except Exception as e:
                 print(f"[DouyinBrowserPool Warmup Error] {e}")
+                if page:
+                    try:
+                        await page.close()
+                    except Exception:
+                        pass
                 return None, None
 
     async def extract_item(self, item_id: str, post_type: str = "video") -> Optional[Dict[str, Any]]:
+        async with self._extract_lock:
+            return await self._extract_item_locked(item_id, post_type)
+
+    async def _extract_item_locked(self, item_id: str, post_type: str = "video") -> Optional[Dict[str, Any]]:
         # 1. Ensure warm page (if cold start, warmup directly loads item_id and captures it!)
         warm_page, seed_detail = await self.ensure_warm_page(item_id, post_type)
         if seed_detail and str(seed_detail.get("aweme_id")) == str(item_id):
@@ -149,7 +158,7 @@ class DouyinBrowserPool:
                         const url = 'https://www.douyin.com/aweme/v1/web/aweme/detail/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id=' + itemId + '&update_version_code=170400&pc_client_type=1&support_h265=1&support_dash=0&version_code=190500&version_name=19.5.0&cookie_enabled=true&platform=PC';
                         xhr.open('GET', url, true);
                         xhr.withCredentials = true;
-                        xhr.timeout = 8000;
+                        xhr.timeout = 6000;
                         xhr.onload = () => {
                             try { resolve({status: xhr.status, data: JSON.parse(xhr.responseText)}); }
                             catch (e) { resolve({status: xhr.status, data: null}); }
@@ -168,6 +177,7 @@ class DouyinBrowserPool:
                     and xhr_res["data"].get("aweme_detail")
                 ):
                     return xhr_res["data"]["aweme_detail"]
+                print(f"[DouyinBrowserPool Warm XHR Miss] status={xhr_res.get('status') if isinstance(xhr_res, dict) else None}")
             except Exception as e:
                 print(f"[DouyinBrowserPool Warm XHR Error] {e}")
                 async with self._lock:
@@ -177,14 +187,25 @@ class DouyinBrowserPool:
                         pass
                     self.warm_page = None
 
-        # 2. Fallback: Navigate a fresh page and intercept /aweme/v1/web/aweme/detail/ response
+        # 3. Single-tab Fallback (critical for 512MB RAM / 0.25 vCPU Cloud containers!):
+        # Reuse or replace warm_page so we NEVER have 2 Douyin Chromium tabs open simultaneously.
+        async with self._lock:
+            if self.warm_page and not self.warm_page.is_closed():
+                try:
+                    await self.warm_page.close()
+                except Exception:
+                    pass
+                self.warm_page = None
+
         context = await self.get_context()
         if not context:
             return None
+
         page = None
         try:
             page = await context.new_page()
             captured = []
+            got_event = asyncio.Event()
 
             async def handle_resp(r):
                 if "/aweme/v1/web/aweme/detail/" in r.url and r.status == 200:
@@ -192,22 +213,30 @@ class DouyinBrowserPool:
                         j = await r.json()
                         if j and isinstance(j, dict) and j.get("aweme_detail"):
                             captured.append(j["aweme_detail"])
+                            got_event.set()
                     except Exception:
                         pass
 
             page.on("response", lambda r: asyncio.create_task(handle_resp(r)))
             route_type = "note" if post_type in ("note", "slides") else "video"
             url = f"https://www.douyin.com/{route_type}/{item_id}"
-            await page.goto(url, wait_until="domcontentloaded", timeout=15000)
+            await page.goto(url, wait_until="domcontentloaded", timeout=25000)
 
-            for _ in range(25):
-                if captured:
-                    return captured[0]
-                await page.wait_for_timeout(300)
+            try:
+                await asyncio.wait_for(got_event.wait(), timeout=12.0)
+            except asyncio.TimeoutError:
+                pass
 
+            # Keep this fresh page as the single warm_page for subsequent fast XHR calls
+            self.warm_page = page
+            page = None
+            if captured:
+                return captured[0]
             return None
         except Exception as e:
             print(f"[DouyinBrowserPool Extract Error] {e}")
+            # Reset browser if Chromium crashed/OOM on low-RAM container
+            await self.close()
             return None
         finally:
             if page:
@@ -282,12 +311,34 @@ class FastMediaExtractor:
         return "douyin" if "douyin" in url.lower() else "tiktok"
 
     def get_real_url_fast(self, short_url: str) -> str:
-        """Resolve short URL redirects (e.g. v.douyin.com or vt.tiktok.com)."""
+        """Resolve short URL redirects (e.g. v.douyin.com or vt.tiktok.com) via fast header hops without downloading full HTML."""
         headers = {
-            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1"
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
         }
+        current = short_url
+        # Fast header-only redirect hop (avoids downloading heavy HTML across regions/firewalls)
+        for _ in range(4):
+            try:
+                resp = curl_get(current, headers=headers, impersonate="chrome120", allow_redirects=False, timeout=8.0)
+                loc = resp.headers.get("location") or resp.headers.get("Location")
+                if loc:
+                    if loc.startswith("/"):
+                        parsed = urlparse(current)
+                        loc = f"{parsed.scheme}://{parsed.netloc}{loc}"
+                    current = loc
+                    if re.search(r'(?:/(?:video|note|slides)/|(?:modal_id|aweme_id|item_ids)=)(\d{15,21})', current):
+                        return current
+                else:
+                    break
+            except Exception:
+                break
+
+        if current != short_url:
+            return current
+
+        # Fallback: standard redirect follow
         try:
-            resp = curl_get(short_url, headers=headers, impersonate="chrome120", allow_redirects=True, timeout=5.0)
+            resp = curl_get(short_url, headers=headers, impersonate="chrome120", allow_redirects=True, timeout=10.0)
             return resp.url or short_url
         except Exception:
             return short_url

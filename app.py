@@ -631,7 +631,17 @@ def get_public_base_url(request: Request) -> str:
         return f"https://{space_host}".rstrip("/")
 
     proto = fwd_proto or request.url.scheme or "http"
-    https_domains = (".hf.space", ".trycloudflare.com", ".onrender.com", ".up.railway.app", ".fly.dev")
+    https_domains = (
+        ".hf.space",
+        ".trycloudflare.com",
+        ".onrender.com",
+        ".up.railway.app",
+        ".fly.dev",
+        ".snapdeploy.dev",
+        ".snapdeploy.app",
+        ".clawcloudrun.com",
+        ".leapcell.dev",
+    )
     if any(host.lower().endswith(d) for d in https_domains):
         proto = "https"
 
