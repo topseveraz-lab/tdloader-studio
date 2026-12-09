@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TDLoader" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>Phím tắt iPhone - TDLoader Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css?v=1.2" />
+  <style>
+    .ios-wrap {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    .ios-hero {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .ios-hero h2 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .ios-hero p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .ios-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      margin-bottom: 1.25rem;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+    }
+    .ios-card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .connect-grid {
+      display: grid;
+      grid-template-columns: 1fr 190px;
+      gap: 1.25rem;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .connect-grid {
+        grid-template-columns: 1fr;
+      }
+      .qr-box {
+        margin: 0 auto;
+      }
+      .app-header {
+        padding: 0.85rem 1rem;
+      }
+    }
+    .qr-box {
+      width: 185px;
+      height: 185px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .endpoint-box {
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid rgba(0, 242, 234, 0.25);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+    .endpoint-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .endpoint-code {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: var(--tiktok-cyan);
+      word-break: break-all;
+    }
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-mini:hover {
+      background: rgba(0, 242, 234, 0.18);
+      border-color: var(--tiktok-cyan);
+    }
+    .btn-mini.primary {
+      background: var(--accent-gradient);
+      border: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .tabs-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(27, 38, 64, 0.5);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--shadow-glow-cyan);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .step-item {
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+      background: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .step-body h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      color: #fff;
+    }
+    .step-body p, .step-body li {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .step-body ul {
+      padding-left: 1.15rem;
+      margin-top: 0.3rem;
+    }
+    .badge-block {
+      display: inline-block;
+      background: rgba(0, 242, 234, 0.12);
+      color: var(--tiktok-cyan);
+      border: 1px solid rgba(0, 242, 234, 0.3);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .badge-pink {
+      background: rgba(255, 0, 79, 0.14);
+      color: #ff6b9d;
+      border-color: rgba(255, 0, 79, 0.35);
+    }
+    .quick-dl-input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(11, 15, 25, 0.78);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 0.75rem;
+    }
+    .quick-dl-input:focus {
+      border-color: var(--tiktok-cyan);
+    }
+    .quick-result {
+      margin-top: 1rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .quick-media-item {
+      background: rgba(11, 15, 25, 0.7);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .quick-media-item video, .quick-media-item img {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: contain;
+    }
+    .tip-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #fde68a;
+      line-height: 1.55;
+      margin-top: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <a href="/" class="logo-group">
+        <div class="logo-badge-icon">TD</div>
+        <div class="brand-text">
+          <h1>TDLoader Studio</h1>
+          <span>iPhone Shortcut &amp; Thư viện ảnh</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/" class="btn-header" style="text-decoration: none;">← Trang chủ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ios-wrap">
+    <section class="ios-hero">
+      <div class="platform-pills" style="margin-bottom: 0.75rem;">
+        <span class="pill-dot"></span>
+        Tương thích iOS 15 / 16 / 17 / 18 • Lưu thẳng vào Ảnh (Photos)
+      </div>
+      <h2>Phím tắt <span class="gradient-text">iPhone</span> (Apple Shortcuts)</h2>
+      <p>
+        Chia sẻ trực tiếp từ ứng dụng <strong>TikTok</strong> hoặc <strong>Douyin</strong> → tự động tải bản gốc HD/4K không logo, Album ảnh &amp; Live Photo rồi <strong>lưu thẳng vào Thư viện ảnh trên iPhone</strong>.
+      </p>
+    </section>
+
+    <!-- Connection & QR Card -->
+    <section class="ios-card" style="border-color: rgba(0, 242, 234, 0.35);">
+      <div class="ios-card-title">
+        ⚡ Cài Phím tắt tự động chỉ với 1 đường link (Đã ký chuẩn Apple)
+        <span id="connStatus" class="status-pill" style="margin-left: auto;">● Sẵn sàng</span>
+      </div>
+      <div class="connect-grid">
+        <div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+            <a id="btnOneClickInstall" href="/install" class="btn-mini primary" style="text-decoration:none; padding: 0.75rem 1.15rem; font-size: 0.95rem; flex: 1; text-align: center;">
+              📲 Cài Phím tắt iPhone ngay (1 chạm)
+            </a>
+            <a id="btnDirectShortcutFile" href="/api/ios/install.shortcut" class="btn-mini" style="text-decoration:none; padding: 0.75rem 1rem; display: inline-flex; align-items: center;">
+              ⬇️ Tải tệp .shortcut
+            </a>
+          </div>
+
+          <div class="endpoint-box">
+            <div class="endpoint-label">Đường link tự động cài Phím tắt (mở trên Safari iPhone hoặc gửi qua Zalo/Messenger)</div>
+            <div class="endpoint-row">
+              <code id="installLinkUrl" class="endpoint-code">Đang lấy địa chỉ...</code>
+              <button class="btn-mini primary" onclick="copyText('installLinkUrl')">📋 Sao chép link cài</button>
+            </div>
+          </div>
+
+          <div class="endpoint-box" style="opacity: 0.9;">
+            <div class="endpoint-label">URL API (dành cho cài thủ công / tùy chỉnh nâng cao)</div>
+            <div class="endpoint-row">
+              <code id="apiParseUrl" class="endpoint-code">Đang lấy địa chỉ...</code>
+              <button class="btn-mini" onclick="copyText('apiParseUrl')">📋 Sao chép</button>
+            </div>
+            <code id="apiDirectUrl" style="display:none;"></code>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <button class="btn-mini" onclick="testConnection()">🧪 Kiểm tra kết nối iPhone</button>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+              Mở <strong>Camera iPhone</strong> quét mã QR bên cạnh → iPhone tự mở app <strong>Phím tắt</strong> để bấm <strong>"Thêm phím tắt"</strong> ngay!
+            </span>
+          </div>
+        </div>
+
+        <div class="qr-box">
+          <img id="qrImg" src="/api/ios/qr" alt="QR Code tự động cài Phím tắt trên iPhone" />
+        </div>
+      </div>
+
+      <div class="tip-box">
+        💡 <strong>Lưu ý Wi-Fi lần đầu:</strong> Đảm bảo iPhone và máy tính đang dùng <strong>chung mạng Wi-Fi</strong>. Nếu iPhone chưa mở được link, hãy nhấp đúp tệp <code>mo_cong_wifi_iphone.bat</code> trong thư mục công cụ trên máy tính (chỉ làm đúng 1 lần) để mở cổng <code>8000</code> trên Tường lửa Windows.
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('full', this)">⚡ Phím tắt Đầy đủ (Khuyên dùng)</button>
+      <button class="tab-btn" onclick="switchTab('simple', this)">🚀 Phím tắt Siêu gọn (3 bước)</button>
+      <button class="tab-btn" onclick="switchTab('safari', this)">📱 Tải ngay trên Safari iPhone</button>
+      <button class="tab-btn" onclick="switchTab('remote', this)">🌐 Dùng ngoài đường (4G/5G)</button>
+    </div>
+
+    <!-- Tab 1: Full Shortcut -->
+    <section id="tab-full" class="tab-panel active ios-card">
+      <div class="ios-card-title">⚡ Tạo Phím tắt Đầy đủ (Hỗ trợ Video HD/4K, Bộ ảnh &amp; Live Photo)</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
+        Mở ứng dụng <strong>Phím tắt (Shortcuts)</strong> có sẵn trên iPhone → bấm dấu <strong>+</strong> ở góc trên bên phải → đặt tên là <strong>Tải TikTok Douyin</strong> rồi thêm đúng <strong>6 khối lệnh</strong> sau:
+      </p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Bật "Hiển thị trong Bảng chia sẻ" (Share Sheet)</h4>
+            <p>
+              Bấm biểu tượng chữ <strong>(i)</strong> ở thanh dưới cùng → bật <span class="badge-block">Hiển thị trong Bảng chia sẻ</span>.<br />
+              Quay lại, ở khối đầu tiên bấm vào <em>"Bất kỳ"</em> → chỉ giữ <span class="badge-block">URL</span> và <span class="badge-block">Văn bản</span>.<br />
+              Ở dòng <em>"Nếu không có đầu vào"</em>, chọn <span class="badge-block">Lấy Bảng nhớ tạm</span> (để chạy từ Màn hình chính cũng tự lấy link vừa sao chép!).
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Thêm khối: <span class="badge-block">Lấy nội dung của URL</span> (Get Contents of URL)</h4>
+            <ul>
+              <li><strong>URL:</strong> Dán địa chỉ API mục (1) ở trên (<code id="stepFullUrl" style="color: var(--tiktok-cyan);"></code>)</li>
+              <li>Bấm mũi tên <strong>&gt;</strong> để mở rộng:</li>
+              <li><strong>Phương thức (Method):</strong> chọn <span class="badge-block badge-pink">POST</span></li>
+              <li><strong>Nội dung yêu cầu (Request Body):</strong> để là <span class="badge-block">JSON</span> → bấm <strong>Thêm trường mới → Văn bản</strong>:
+                <br />• Khóa (Key): <code>url</code> &nbsp;|&nbsp; Văn bản (Text): chọn biến <span class="badge-block">Đầu vào phím tắt</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Thêm khối: <span class="badge-block">Lấy giá trị từ điển</span> (Get Dictionary Value)</h4>
+            <p>
+              Chọn <strong>Lấy Giá trị</strong> cho khóa: <code>urls</code> trong <span class="badge-block">Nội dung của URL</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Thêm khối: <span class="badge-block">Lặp lại với từng mục</span> (Repeat with Each)</h4>
+            <p>
+              Chọn lặp trong <span class="badge-block">Giá trị từ điển</span>. Sau đó kéo <strong>2 khối bên dưới vào giữa</strong> vòng lặp (trên chữ <em>Kết thúc lặp lại</em>):
+            </p>
+            <ul>
+              <li>Khối 4a: <span class="badge-block">Lấy nội dung của URL</span> → URL chọn <span class="badge-block">Mục lặp lại</span> (Repeat Item)</li>
+              <li>Khối 4b: <span class="badge-block badge-pink">Lưu vào Album Ảnh</span> (Save to Photo Album) → lưu <span class="badge-block">Nội dung của URL</span> vào album <strong>Gần đây (Recents)</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Thêm khối cuối (dưới "Kết thúc lặp lại"): <span class="badge-block">Lấy giá trị từ điển</span> + <span class="badge-block">Hiển thị thông báo</span></h4>
+            <p>
+              • Lấy khóa <code>message</code> trong <span class="badge-block">Nội dung của URL</span> (khối bước 2).<br />
+              • <span class="badge-block">Hiển thị thông báo</span> với nội dung là <span class="badge-block">Giá trị từ điển</span> đó để iPhone báo đã lưu xong!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Cách sử dụng siêu nhanh trên iPhone</h4>
+            <p>
+              • <strong>Cách 1:</strong> Trong app TikTok / Douyin bấm <strong>Chia sẻ (Share) → Khác (...) → Tải TikTok Douyin</strong>.<br />
+              • <strong>Cách 2:</strong> Sao chép link video rồi chạm icon phím tắt ngoài Màn hình chính (hoặc gán vào <em>Chạm vào mặt sau iPhone - Back Tap</em>!).<br />
+              • Lần đầu chạy, bấm <strong>"Luôn cho phép"</strong> khi iPhone hỏi quyền truy cập mạng &amp; Thư viện ảnh.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Ultra Simple 3-step Shortcut -->
+    <section id="tab-simple" class="tab-panel ios-card">
+      <div class="ios-card-title">🚀 Phím tắt Siêu gọn (Chỉ 3 khối lệnh — Dành cho tải Video nhanh)</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">
+        Nếu bạn chủ yếu tải <strong>Video TikTok / Douyin</strong> (không cần tải nhiều ảnh trong album cùng lúc), chỉ cần tạo đúng <strong>3 khối lệnh</strong> sau:
+      </p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Bật Share Sheet (URL &amp; Văn bản), nếu trống thì <span class="badge-block">Lấy Bảng nhớ tạm</span></h4>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Thêm khối: <span class="badge-block">Lấy nội dung của URL</span></h4>
+            <ul>
+              <li><strong>URL:</strong> Dán địa chỉ API mục (2): <code id="stepDirectUrl" style="color: var(--tiktok-cyan);"></code></li>
+              <li><strong>Phương thức:</strong> <span class="badge-block badge-pink">POST</span></li>
+              <li><strong>Nội dung yêu cầu:</strong> <span class="badge-block">JSON</span> → khóa <code>url</code> = <span class="badge-block">Đầu vào phím tắt</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Thêm khối: <span class="badge-block badge-pink">Lưu vào Album Ảnh</span></h4>
+            <p>Lưu <span class="badge-block">Nội dung của URL</span> vào <strong>Gần đây (Recents)</strong>. Xong!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Direct Safari Download & Save to Photos -->
+    <section id="tab-safari" class="tab-panel ios-card">
+      <div class="ios-card-title">📱 Tải &amp; Lưu vào Thư viện ảnh ngay trên Safari iPhone</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.9rem;">
+        Dán link TikTok hoặc Douyin vào ô bên dưới, sau đó bấm nút <strong>"Lưu vào Thư viện ảnh"</strong> (Safari sẽ mở bảng Chia sẻ iOS → chọn <em>Lưu video / Lưu hình ảnh</em>). Bạn cũng có thể bấm nút <strong>Chia sẻ (⎋) → Thêm vào MH chính</strong> để dùng như một App!
+      </p>
+      <input id="safariUrlInput" class="quick-dl-input" type="text" placeholder="Dán link TikTok hoặc Douyin tại đây..." />
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button class="btn-mini" onclick="pasteSafari()">📋 Dán Clipboard</button>
+        <button id="btnSafariGo" class="btn-mini primary" onclick="safariParse()" style="flex: 1; padding: 0.65rem 1rem; font-size: 0.92rem;">
+          ⬇️ Phân tích &amp; Chuẩn bị lưu
+        </button>
+      </div>
+      <div id="safariStatus" style="margin-top: 0.75rem; font-size: 0.88rem; color: var(--text-muted);"></div>
+      <div id="safariResult" class="quick-result"></div>
+    </section>
+
+    <!-- Tab 4: 4G/5G Tunnel -->
+    <section id="tab-remote" class="tab-panel ios-card">
+      <div class="ios-card-title">🌐 Dùng Phím tắt iPhone qua 4G/5G từ bất cứ đâu (Miễn phí)</div>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Chạy tệp <code>mo_ket_noi_4g.bat</code> trên máy tính</h4>
+            <p>
+              Trong thư mục công cụ (<code>c:\Tools\tải video</code>), nhấp đúp vào tệp <strong><code>mo_ket_noi_4g.bat</code></strong>. Công cụ sẽ tự động mở một đường hầm bảo mật <strong>Cloudflare Quick Tunnel</strong> miễn phí và hiển thị đường link dạng:<br />
+              <code style="color: var(--tiktok-cyan);">https://ten-ngau-nhien.trycloudflare.com</code>
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Cập nhật URL trong Phím tắt iPhone</h4>
+            <p>
+              Mở địa chỉ <code>https://ten-ngau-nhien.trycloudflare.com/ios</code> trên iPhone (hoặc thay địa chỉ IP trong khối bước 2 của Phím tắt bằng <code>https://ten-ngau-nhien.trycloudflare.com/api/ios/parse</code>). Từ đó bạn có thể tải video bằng 4G/5G ở bất kỳ đâu!
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Hoặc đưa lên Cloud 24/7 bằng <code>Dockerfile</code> có sẵn</h4>
+            <p>
+              Dự án đã có sẵn <code>Dockerfile</code>. Nếu bạn deploy lên VPS / Railway / Render, bạn sẽ có một tên miền cố định chạy 24/7 mà không cần bật máy tính ở nhà.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show success";
+      setTimeout(() => { t.className = "toast"; }, 2800);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + id).classList.add("active");
+    }
+
+    async function loadInfo() {
+      try {
+        const res = await fetch("/api/ios/info");
+        const data = await res.json();
+        document.getElementById("installLinkUrl").textContent = data.install_url;
+        document.getElementById("btnOneClickInstall").href = data.shortcut_download_url;
+        document.getElementById("btnDirectShortcutFile").href = data.shortcut_download_url;
+        document.getElementById("apiParseUrl").textContent = data.api_parse_url;
+        document.getElementById("apiDirectUrl").textContent = data.api_direct_url;
+        document.getElementById("stepFullUrl").textContent = data.api_parse_url;
+        document.getElementById("stepDirectUrl").textContent = data.api_direct_url;
+        document.getElementById("qrImg").src = "/api/ios/qr?text=" + encodeURIComponent(data.install_url);
+      } catch (e) {
+        document.getElementById("connStatus").textContent = "● Mất kết nối";
+      }
+    }
+
+    async function copyText(elId) {
+      const text = document.getElementById(elId).textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("✅ Đã sao chép: " + text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("✅ Đã sao chép URL!");
+      }
+    }
+
+    async function testConnection() {
+      try {
+        const t0 = performance.now();
+        const res = await fetch("/api/ios/info");
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        showToast(`✅ Kết nối mượt mà tới ${data.lan_ip} (${ms}ms)!`);
+      } catch (e) {
+        showToast("❌ Không kết nối được tới máy chủ!");
+      }
+    }
+
+    async function pasteSafari() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt) {
+          document.getElementById("safariUrlInput").value = txt;
+          showToast("Đã dán link!");
+        }
+      } catch {
+        showToast("Hãy chạm vào ô nhập và bấm Dán (Paste).");
+      }
+    }
+
+    async function safariParse() {
+      const raw = document.getElementById("safariUrlInput").value.trim();
+      const status = document.getElementById("safariStatus");
+      const box = document.getElementById("safariResult");
+      const btn = document.getElementById("btnSafariGo");
+      if (!raw) {
+        showToast("Vui lòng dán link TikTok hoặc Douyin!");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang xử lý chất lượng gốc...";
+      status.textContent = "Đang trích xuất video/ảnh không logo...";
+      box.style.display = "none";
+      box.innerHTML = "";
+
+      try {
+        const res = await fetch("/api/ios/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: raw })
+        });
+        const data = await res.json();
+        if (!data.success || !data.urls || !data.urls.length) {
+          status.textContent = data.message || "❌ Không thể tải liên kết này.";
+          return;
+        }
+        status.textContent = `✅ Tìm thấy ${data.count} tệp (${data.quality || data.media_type}). Bấm nút bên dưới để lưu vào Thư viện ảnh!`;
+        box.style.display = "flex";
+
+        data.urls.forEach((mediaUrl, idx) => {
+          const isVid = mediaUrl.toLowerCase().endsWith(".mp4");
+          const item = document.createElement("div");
+          item.className = "quick-media-item";
+          const fname = `tdloader_${idx + 1}.${isVid ? "mp4" : "jpg"}`;
+          item.innerHTML = `
+            ${isVid
+              ? `<video src="${mediaUrl}" controls playsinline preload="metadata"></video>`
+              : `<img src="${mediaUrl}" alt="Ảnh ${idx + 1}" />`
+            }
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn-mini primary" style="flex:1; padding:0.65rem;" onclick="saveToIphonePhotos('${mediaUrl}', '${fname}', ${isVid}, this)">
+                💾 Lưu vào Thư viện ảnh (${idx + 1}/${data.count})
+              </button>
+              <a class="btn-mini" href="${mediaUrl}" download="${fname}" style="text-decoration:none; display:inline-flex; align-items:center;">
+                ⬇️ Tải tệp
+              </a>
+            </div>
+          `;
+          box.appendChild(item);
+        });
+      } catch (e) {
+        status.textContent = "❌ Lỗi kết nối tới máy chủ: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⬇️ Phân tích & Chuẩn bị lưu";
+      }
+    }
+
+    async function saveToIphonePhotos(url, filename, isVideo, btn) {
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tải tệp gốc...";
+      try {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const mime = isVideo ? "video/mp4" : "image/jpeg";
+        const file = new File([blob], filename, { type: mime });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: filename
+          });
+          showToast("✅ Chọn 'Lưu video' / 'Lưu hình ảnh' trong bảng chia sẻ!");
+        } else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("✅ Đã tải tệp về máy!");
+        }
+      } catch (e) {
+        if (e && e.name !== "AbortError") {
+          window.location.href = url;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    loadInfo();
+  </script>
+</body>
+</html>

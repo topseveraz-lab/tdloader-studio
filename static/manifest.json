@@ -1,0 +1,9 @@
+{
+  "name": "TDLoader Studio - TikTok & Douyin",
+  "short_name": "TDLoader",
+  "start_url": "/ios",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "description": "Tải Video HD không logo, Album ảnh & Live Photo từ TikTok & Douyin về Thư viện ảnh iPhone"
+}

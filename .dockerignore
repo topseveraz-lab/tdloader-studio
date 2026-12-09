@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+downloads/
+logs/
+core_engine/
+cloudflared.exe
+history.json
+*.bat
+deploy_hf.py
+.env

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TDLoader" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>TikTok & Douyin Media Studio - Tải Video, Ảnh, Live Photo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css?v=1.2" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="/" class="logo-group">
+        <div class="logo-badge-icon">TD</div>
+        <div class="brand-text">
+          <h1>TDLoader Studio</h1>
+          <span>TikTok & Douyin Pro Downloader</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/ios" class="btn-header" style="text-decoration: none;" title="Cài đặt Phím tắt iPhone để lưu thẳng vào Thư viện ảnh">
+          📱 Phím tắt iPhone
+        </a>
+        <button id="btnOpenHistory" class="btn-header" title="Xem lịch sử đã tải">
+          🕒 Lịch sử
+        </button>
+        <button id="btnHeaderFolder" class="btn-header" title="Mở thư mục Downloads trên máy">
+          📂 Thư mục tải về
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrapper">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="platform-pills">
+        <span class="pill-dot"></span>
+        Hỗ trợ TikTok (Quốc tế) & Douyin (抖音 Trung Quốc)
+      </div>
+      <h2 class="hero-title">
+        Tải <span class="gradient-text">Video HD</span>, <span class="gradient-text">Bộ ảnh</span> &amp; <span class="gradient-text">Live Photo</span>
+      </h2>
+      <p class="hero-subtitle">
+        Tự động gỡ watermark không logo, hỗ trợ trọn bộ ảnh slide album, âm thanh gốc MP3 và video chuyển động của Live Photo (实况照片).
+      </p>
+    </section>
+
+    <!-- Input Section -->
+    <section class="input-card">
+      <div class="input-group">
+        <div class="input-field-wrapper">
+          <span class="input-icon">🔗</span>
+          <input 
+            type="text" 
+            id="urlInput" 
+            class="url-input" 
+            placeholder="Dán link video, ảnh hoặc văn bản chia sẻ từ TikTok hoặc Douyin..." 
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="btnClear" class="input-btn-clear" title="Xóa">✕</button>
+        </div>
+        <div class="input-actions-bar">
+          <div class="quick-helpers">
+            <button id="btnPaste" class="btn-secondary" title="Dán nội dung từ khay nhớ tạm">
+              📋 Dán từ Clipboard
+            </button>
+          </div>
+          <button id="btnParse" class="btn-primary">
+            <span id="parseSpinner" class="spinner"></span>
+            <span id="parseBtnText">Tải Ngay</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Container -->
+    <section id="resultContainer" class="result-container">
+      <!-- Result Header -->
+      <div class="result-header">
+        <div class="author-block">
+          <img id="authorAvatar" class="author-avatar" src="" alt="Avatar" />
+          <div class="author-details">
+            <h3 id="authorName">
+              Creator Name
+              <span id="platformBadge" class="platform-badge"></span>
+            </h3>
+            <p id="authorHandle">@handle</p>
+          </div>
+        </div>
+        <div>
+          <span id="mediaTypeBadge" class="media-type-badge"></span>
+        </div>
+      </div>
+
+      <!-- Result Body -->
+      <div class="result-body">
+        <!-- Caption -->
+        <div class="caption-box">
+          <p id="captionText" class="caption-text"></p>
+          <button id="btnCopyCaption" class="btn-copy-caption">Sao chép</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-item">❤️ <span id="statLikes">0</span></div>
+          <div class="stat-item">💬 <span id="statComments">0</span></div>
+          <div class="stat-item">↗️ <span id="statShares">0</span></div>
+        </div>
+
+        <!-- Master Action Bar (Download All / Save Local) -->
+        <div id="masterActions" class="master-actions-bar"></div>
+
+        <!-- Media Display: Video Mode -->
+        <div id="videoSection" class="video-preview-wrapper" style="display: none;">
+          <video id="videoPlayer" class="video-player" controls preload="metadata" playsinline></video>
+        </div>
+
+        <!-- Media Display: Gallery Mode (Images / Live Photos) -->
+        <div id="gallerySection" style="display: none;">
+          <div class="gallery-section-header">
+            <h3 style="font-size: 1.1rem; font-weight: 700;">Danh sách Ảnh &amp; Live Photo</h3>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Nhấp "Phát Live" để xem video chuyển động</span>
+          </div>
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+
+        <!-- Audio Player Section -->
+        <div id="audioSection" class="audio-card" style="display: none;">
+          <div class="audio-info">
+            <div class="audio-icon-badge">🎵</div>
+            <div class="audio-details">
+              <h4 id="audioTitle">Âm thanh gốc</h4>
+              <p id="audioAuthor">Nghệ sĩ</p>
+            </div>
+          </div>
+          <a id="btnDownloadAudio" href="#" class="btn-secondary" style="text-decoration: none;">
+            📥 Tải MP3
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-weight: 700;">Lịch Sử Đã Tải</h3>
+        <button id="btnCloseHistory" class="input-btn-clear" style="display: block;">✕</button>
+      </div>
+      <div id="historyList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/js/app.js?v=1.5"></script>
+</body>
+</html>
